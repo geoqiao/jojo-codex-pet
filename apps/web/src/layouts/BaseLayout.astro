@@ -27,6 +27,7 @@ const {
   noindex = false
 } = Astro.props;
 const copy = ui[locale];
+const originTrialToken = import.meta.env.WEBMCP_ORIGIN_TRIAL_TOKEN?.trim();
 const alternateLocale: Locale = locale === "en" ? "zh-CN" : "en";
 const alternatePath = route(alternateLocale, noindex ? "/" : path);
 const canonical = new URL(route(locale, path), Astro.site);
@@ -63,6 +64,7 @@ const navigation = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
+    {originTrialToken && <meta http-equiv="origin-trial" content={originTrialToken} />}
     <meta name="generator" content={Astro.generator} />
     <meta name="google-site-verification" content="tfvOJaUir_p6nethyb3vLwlTubhjqdMXfPyPLjA71_s" />
     <meta name="google-adsense-account" content="ca-pub-3369430294552960" />
@@ -93,6 +95,7 @@ const navigation = [
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
     <meta name="theme-color" content="#17131e" />
     <title>{title}</title>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">{a11y.skip}</a>

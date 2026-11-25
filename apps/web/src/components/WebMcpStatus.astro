@@ -1,0 +1,36 @@
+---
+import type { Locale } from "@jojo-codex-pet/catalog";
+
+interface Props {
+  locale: Locale;
+  toolName: string;
+}
+
+const { locale, toolName } = Astro.props;
+const messages = locale === "en"
+  ? { activated: "Browser assistant used this page’s tool.", canceled: "Browser assistant canceled the tool." }
+  : { activated: "浏览器助手已调用此页工具。", canceled: "浏览器助手已取消工具调用。" };
+---
+
+<div
+  class="visually-hidden"
+  role="status"
+  data-webmcp-status={toolName}
+  data-activated={messages.activated}
+  data-canceled={messages.canceled}
+></div>
+
+<script>
+  import { getModelContext } from "../lib/webmcp";
+
+  const modelContext = getModelContext();
+  const statuses = [...document.querySelectorAll<HTMLElement>("[data-webmcp-status]")];
+
+  for (const [type, message] of [["toolactivated", "activated"], ["toolcancel", "canceled"]] as const) {
+    const target = modelContext && `on${type}` in modelContext ? modelContext : window;
+    target.addEventListener(type, (event) => {
+      const status = statuses.find((element) => element.dataset.webmcpStatus === (event as Event & { toolName: string }).toolName);
+      if (status) status.textContent = status.dataset[message] ?? "";
+    });
+  }
+</script>

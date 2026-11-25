@@ -5,6 +5,7 @@ import { localize, route } from "../../lib/i18n";
 import { installCommandsFor, openInCodexUrlFor } from "../../lib/install-links";
 import { motionFitStyle } from "../../lib/pet-motion";
 import InstallActionTracking from "../InstallActionTracking.astro";
+import WebMcpStatus from "../WebMcpStatus.astro";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -148,6 +149,7 @@ const content = locale === "en" ? {
               <option
                 value={pet.id}
                 data-pet-name-en={pet.name.en}
+                data-pet-name-zh={pet.name["zh-CN"]}
                 data-pet-name-localized={localize(pet.name, locale)}
                 data-package-path={pet.packagePath}
                 data-pet-part={pet.part}
@@ -282,10 +284,12 @@ const content = locale === "en" ? {
     </section>
   </div>
   <InstallActionTracking />
+  <WebMcpStatus locale={locale} toolName="get_pixelstand_install_command" />
 </BaseLayout>
 
 <script>
   import { installCommandsFor, openInCodexUrlFor } from "../../lib/install-links";
+  import { getModelContext } from "../../lib/webmcp";
 
   const selector = document.querySelector<HTMLSelectElement>("[data-pet-selector]");
 
@@ -341,6 +345,42 @@ const content = locale === "en" ? {
       }
     }
   };
+
+  const modelContext = getModelContext();
+  if (modelContext?.registerTool && selector) {
+    const zh = document.documentElement.lang === "zh-CN";
+    const platforms = ["macOS", "Linux", "Windows"];
+    void modelContext.registerTool({
+      name: "get_pixelstand_install_command",
+      description: zh
+        ? "查询已发布的 PixelStand 宠物在指定系统上的安装命令。"
+        : "Look up the installation command for a released PixelStand pet on the target operating system.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          pet: { type: "string", description: zh ? "宠物 ID 或完整中英文名。" : "Pet ID or full English or Chinese name." },
+          os: { type: "string", enum: platforms, description: zh ? "要安装宠物的系统。" : "Operating system where the pet will be installed." }
+        },
+        required: ["pet", "os"]
+      },
+      annotations: { readOnlyHint: true },
+      execute(input) {
+        const { pet, os } = input ?? {};
+        if (typeof os !== "string" || !platforms.includes(os)) {
+          return { error: zh ? "请选择 macOS、Linux 或 Windows。" : "Choose macOS, Linux, or Windows." };
+        }
+        const needle = typeof pet === "string" ? pet.trim().toLowerCase() : "";
+        const matches = [...selector.options].filter((option) => needle && [
+          option.value, option.dataset.petNameEn, option.dataset.petNameZh
+        ].some((name) => name?.toLowerCase() === needle));
+        if (matches.length !== 1) {
+          return { error: zh ? "请输入唯一匹配的已发布宠物 ID 或完整名称。" : "Provide a released pet ID or full name that matches exactly one pet." };
+        }
+        const commands = installCommandsFor(matches[0].value);
+        return os === "Windows" ? commands.powershell : commands.bash;
+      }
+    });
+  }
 
   selector?.addEventListener("change", updateSelection);
   updateSelection();

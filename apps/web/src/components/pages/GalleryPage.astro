@@ -4,12 +4,23 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PetCard from "../PetCard.astro";
 import { localize, route } from "../../lib/i18n";
 import { motionPosterUrl } from "../../lib/pet-motion";
+import WebMcpStatus from "../WebMcpStatus.astro";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const releasedCount = pets.filter((pet) => pet.status === "released").length;
 const heroPet = pets.find((pet) => pet.id === "part-03-jotaro-kujo")!;
 const heroName = localize(heroPet.name, locale);
+const galleryParts = Array.from({ length: 9 }, (_, index) => ({
+  number: index + 1,
+  filter: `part-${String(index + 1).padStart(2, "0")}`
+}));
+const toolResults = Object.fromEntries(pets.map(({ id, name, part, type, status, packagePath }) => [id, {
+  id, name, part, tags: [type, status],
+  installUrl: status === "released" && packagePath
+    ? new URL(route(locale, `/pets/${id}/#install-this-pet`), Astro.site).href
+    : null
+}]));
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -34,6 +45,9 @@ const content = locale === "en" ? {
   hoverHint: " · hover a card to watch it move",
   filters: { all: "All", character: "Characters", stand: "Stands", part: (part: number) => `Part ${part}` },
   filterLabel: "Catalog filters",
+  toolDescription: "Filter the PixelStand pet gallery and return the matching pets and their installation links.",
+  toolQuery: "Pet name in English or Chinese, pet ID, or a search phrase such as Part 3.",
+  toolFilter: "Category or story part to show. Use all to search the full gallery.",
   searchLabel: "Search pets",
   searchPlaceholder: "Search Jotaro, DIO, Tusk, 乔鲁诺...",
   emptyMessage: "No pets match your search and filter.",
@@ -56,6 +70,9 @@ const content = locale === "en" ? {
   hoverHint: " · 鼠标悬停卡片可看它动起来",
   filters: { all: "全部", character: "角色", stand: "替身", part: (part: number) => `第 ${part} 部` },
   filterLabel: "宠物目录筛选",
+  toolDescription: "筛选 PixelStand 宠物画廊，返回匹配的宠物及其安装链接。",
+  toolQuery: "宠物的中文名、英文名、ID 或搜索词，例如第3部。",
+  toolFilter: "要显示的类别或篇章，选择 all 可搜索整个画廊。",
   searchLabel: "搜索宠物",
   searchPlaceholder: "搜索 承太郎、DIO、白金之星、Tusk...",
   emptyMessage: "没有找到匹配的宠物。",
@@ -65,6 +82,15 @@ const content = locale === "en" ? {
 ---
 
 <BaseLayout locale={locale} title={content.title} description={content.description} path="/" structuredData={{ ...structuredData, description: content.description }}>
+  <Fragment slot="head">
+    {/* Keep the experimental selector outside the build-time CSS parser. */}
+    <style is:inline>
+      .filter-bar:tool-form-active {
+        outline: 2px dashed var(--violet);
+        outline-offset: 3px;
+      }
+    </style>
+  </Fragment>
   <section class="hero">
     <div class="shell hero-grid">
       <div class="hero-copy">
@@ -102,35 +128,53 @@ const content = locale === "en" ? {
 
   <section class="shell catalog-section" id="roster">
     <div class="section-title"><h2>{content.allTitle}</h2><span>{content.allNote}<span class="hover-hint">{content.hoverHint}</span></span></div>
-    <div class="filter-bar" aria-label={content.filterLabel}>
-      <div class="filter-top">
-        <search class="gallery-search">
-          <label class="visually-hidden" for="gallery-search-input">{content.searchLabel}</label>
-          <input
-            id="gallery-search-input"
-            type="search"
-            placeholder={content.searchPlaceholder}
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            data-gallery-search
-          />
-        </search>
-        <span class="filter-count" aria-live="polite"><strong data-visible-count>{pets.length}</strong> {content.count}</span>
-      </div>
-      <div class="filter-options">
-        <button type="button" class="active" data-gallery-filter="all" aria-pressed="true" aria-controls="roster-grid">{content.filters.all}</button>
-        <button type="button" data-gallery-filter="character" aria-pressed="false" aria-controls="roster-grid">{content.filters.character}</button>
-        <button type="button" data-gallery-filter="stand" aria-pressed="false" aria-controls="roster-grid">{content.filters.stand}</button>
-        {[1,2,3,4,5,6,7,8,9].map((part) => (
-          <button type="button" class="part-filter-btn" data-gallery-filter={`part-${String(part).padStart(2, "0")}`} aria-pressed="false" aria-controls="roster-grid">
-            <span class="part-dot" style={`background: var(--part-${part})`} aria-hidden="true"></span>
-            {content.filters.part(part)}
-          </button>
-        ))}
-      </div>
-    </div>
+    <search aria-label={content.filterLabel}>
+      <form
+        class="filter-bar"
+        action={route(locale, "/")}
+        method="get"
+        {...{ toolname: "filter_pixelstand_pets", tooldescription: content.toolDescription, toolautosubmit: "" }}
+        data-gallery-form
+        data-tool-results={JSON.stringify(toolResults)}
+      >
+        <div class="filter-top">
+          <div class="gallery-search">
+            <label class="visually-hidden" for="gallery-search-input">{content.searchLabel}</label>
+            <input
+              id="gallery-search-input"
+              type="search"
+              placeholder={content.searchPlaceholder}
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              data-gallery-search
+            />
+          </div>
+          <span class="filter-count" aria-live="polite"><strong data-visible-count>{pets.length}</strong> {content.count}</span>
+        </div>
+        <div class="filter-options">
+          <button type="button" class="active" data-gallery-filter="all" aria-pressed="true" aria-controls="roster-grid">{content.filters.all}</button>
+          <button type="button" data-gallery-filter="character" aria-pressed="false" aria-controls="roster-grid">{content.filters.character}</button>
+          <button type="button" data-gallery-filter="stand" aria-pressed="false" aria-controls="roster-grid">{content.filters.stand}</button>
+          {galleryParts.map(({ number: part, filter }) => (
+            <button type="button" class="part-filter-btn" data-gallery-filter={filter} aria-pressed="false" aria-controls="roster-grid">
+              <span class="part-dot" style={`background: var(--part-${part})`} aria-hidden="true"></span>
+              {content.filters.part(part)}
+            </button>
+          ))}
+        </div>
+        {/* Agent fields start fresh on every call. The visible search keeps the last rendered query. */}
+        <input type="search" name="query" {...{ toolparamdescription: content.toolQuery }} hidden />
+        <select name="filter" {...{ toolparamdescription: content.toolFilter }} hidden>
+          <option value="all">{content.filters.all}</option>
+          <option value="character">{content.filters.character}</option>
+          <option value="stand">{content.filters.stand}</option>
+          {galleryParts.map(({ number, filter }) => <option value={filter}>{content.filters.part(number)}</option>)}
+        </select>
+      </form>
+    </search>
+    <WebMcpStatus locale={locale} toolName="filter_pixelstand_pets" />
     <div class="pet-grid full-grid" id="roster-grid">
       {pets.map((pet, index) => <PetCard pet={pet} locale={locale} deferred={index >= 4} />)}
     </div>
@@ -184,8 +228,13 @@ const content = locale === "en" ? {
 </script>
 
 <script>
+  import type { WebMcpSubmitEvent } from "../../lib/webmcp";
+
+  const form = document.querySelector<HTMLFormElement>("[data-gallery-form]");
+  const toolQuery = form?.querySelector<HTMLInputElement>('[name="query"]');
+  const toolFilter = form?.querySelector<HTMLSelectElement>('[name="filter"]');
   const filterButtons = [...document.querySelectorAll("[data-gallery-filter]")];
-  const cards = [...document.querySelectorAll("#roster [data-catalog-card]")];
+  const cards = [...document.querySelectorAll<HTMLElement>("#roster [data-catalog-card]")];
   const visibleCount = document.querySelector("[data-visible-count]");
   const searchInput = document.querySelector<HTMLInputElement>("[data-gallery-search]");
   const emptyState = document.querySelector<HTMLElement>("[data-gallery-empty]");
@@ -195,16 +244,16 @@ const content = locale === "en" ? {
 
   const renderCards = (syncUrl = true) => {
     const query = (searchInput?.value ?? "").trim().toLowerCase();
-    let visible = 0;
+    const matchedIds: string[] = [];
     for (const card of cards) {
       const matchesFilter = activeFilter === "all" || card.getAttribute("data-part") === activeFilter || card.getAttribute("data-type") === activeFilter || card.getAttribute("data-status") === activeFilter;
       const matchesSearch = !query || (card.getAttribute("data-search") ?? "").includes(query);
       const matches = matchesFilter && matchesSearch;
       card.toggleAttribute("hidden", !matches);
-      if (matches) visible += 1;
+      if (matches && card.dataset.petId) matchedIds.push(card.dataset.petId);
     }
-    if (visibleCount) visibleCount.textContent = String(visible);
-    if (emptyState) emptyState.hidden = visible > 0;
+    if (visibleCount) visibleCount.textContent = String(matchedIds.length);
+    if (emptyState) emptyState.hidden = matchedIds.length > 0;
     for (const button of filterButtons) {
       const isActive = button.getAttribute("data-gallery-filter") === activeFilter;
       button.classList.toggle("active", isActive);
@@ -225,7 +274,23 @@ const content = locale === "en" ? {
       }
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }
+    return matchedIds;
   };
+
+  form?.addEventListener("submit", (event: WebMcpSubmitEvent) => {
+    event.preventDefault();
+    if (!event.agentInvoked || !toolQuery || !toolFilter || !searchInput) return;
+
+    const filter = toolFilter.value;
+    searchInput.value = toolQuery.value;
+    // WebMCP leaves omitted fields as-is, so clear the agent fields after reading them.
+    toolQuery.value = "";
+    toolFilter.value = "all";
+    activeFilter = availableFilters.has(filter) ? filter : "all";
+    const matchingIds = renderCards();
+    const results = JSON.parse(form.dataset.toolResults ?? "{}");
+    event.respondWith?.(Promise.resolve(matchingIds.map((id) => results[id])));
+  });
 
   for (const button of filterButtons) {
     button.addEventListener("click", () => {
