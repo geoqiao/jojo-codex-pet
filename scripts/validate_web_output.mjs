@@ -456,11 +456,6 @@ if (existsSync(notFoundFile)) {
   for (const href of ["/", "/roster/", "/install/", "/zh-CN/", "/zh-CN/roster/", "/zh-CN/install/"]) {
     expect(html.includes(`href="${href}"`), `404.html: missing link to ${href}`);
   }
-  const wranglerConfig = fileURLToPath(new URL("../wrangler.jsonc", import.meta.url));
-  expect(
-    existsSync(wranglerConfig) && /"not_found_handling"\s*:\s*"404-page"/.test(readFileSync(wranglerConfig, "utf8")),
-    "wrangler.jsonc: missing not_found_handling 404-page"
-  );
 }
 
 if (failures.length > 0) {

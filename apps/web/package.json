@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "cloudflare:build": "cf build",
+    "cloudflare:deploy": "cf deploy --prebuilt",
     "cloudflare:dry-run": "node scripts/cloudflare-dry-run.mjs",
     "build": "astro build",
     "check": "astro check",

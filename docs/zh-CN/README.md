@@ -20,7 +20,7 @@
 
 ## 网站
 
-[JoJo Codex Pet 正式目录站](https://pixelstand.geoqiao.me/) 现部署为 Cloudflare Workers 纯静态站点（`wrangler.jsonc`），作为正式站与 canonical 域名。默认英文，可切换简体中文。
+[JoJo Codex Pet 正式目录站](https://pixelstand.geoqiao.me/) 由 Cloudflare Workers Builds 从 `main` 发布为纯静态站，配置位于 `apps/web/cloudflare.config.ts` 和 `apps/web/wrangler.config.ts`。默认英文，可切换简体中文。
 
 站点完全静态，不运行浏览或点击计数器，不创建访客标识，不保留 Cookie、IP 或访问日志，也不渲染任何广告位。
 
