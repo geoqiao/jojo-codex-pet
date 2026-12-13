@@ -40,13 +40,13 @@ Windows PowerShell 与官方 `codex://pets/install` 入口见网站的安装页�
 
 ## 开发
 
-需要 Node.js 22.13+ 与 pnpm 11。
+需要 Node.js 22.13+ 与 Bun 1.3.13。
 
 ```bash
-pnpm install
-pnpm check
-pnpm build
-pnpm dev
+bun install --frozen-lockfile
+bun run check
+bun run build
+bun run dev
 ```
 
 ## 贡献与许可

@@ -70,19 +70,19 @@ pets/              QA-passed v2 packages; catalog status controls public release
 
 ## Development
 
-Requirements: Node.js 22.13+ and pnpm 11.
+Requirements: Node.js 22.13+ and Bun 1.3.13.
 
 ```bash
-pnpm install
-pnpm check
-pnpm build
-pnpm dev
+bun install --frozen-lockfile
+bun run check
+bun run build
+bun run dev
 ```
 
 Production is built only from a clean `main` that exactly matches `origin/main`:
 
 ```bash
-pnpm production:build
+bun run production:build
 ```
 
 See [ADR 0033](docs/adr/0033-deploy-production-only-from-main.md) for the release and rollback boundary.

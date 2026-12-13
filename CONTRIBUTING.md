@@ -7,12 +7,12 @@ The repository and its community pet-submission gate are public. Wave 1 (Parts 1
 Before opening any pull request, run:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm check
-pnpm build
+bun install --frozen-lockfile
+bun run check
+bun run build
 ```
 
-`pnpm check` validates the bilingual 36-pet catalog and every packaged atlas. Packaged pets must be 1536×2288 WebP files with alpha, the complete Codex V2 cell contract, populated required cells, and fully transparent unused cells.
+`bun run check` validates the bilingual 36-pet catalog and every packaged atlas. Packaged pets must be 1536×2288 WebP files with alpha, the complete Codex V2 cell contract, populated required cells, and fully transparent unused cells.
 
 Pet submissions must:
 

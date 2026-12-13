@@ -24,7 +24,7 @@ On Hostinger, both endpoints derive the account home from the document path and 
 Run the real local PHP action-contract test with:
 
 ```bash
-pnpm counter:test
+bun run counter:test
 ```
 
 For a review window, make a read-only copy of the private action JSON outside the repository and summarize only the four Tusk ACT aggregate IDs:
