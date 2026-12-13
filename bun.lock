@@ -5,13 +5,6 @@
     "": {
       "name": "jojo-codex-pet",
     },
-    "apps/cloudflare": {
-      "name": "@jojo-codex-pet/cloudflare",
-      "devDependencies": {
-        "cf": "1.1.0",
-        "wrangler": "4.173.1",
-      },
-    },
     "apps/counter-api": {
       "name": "@jojo-codex-pet/counter-api",
       "version": "0.1.0",
@@ -28,9 +21,11 @@
       },
       "devDependencies": {
         "@astrojs/check": "^0.9.6",
+        "cf": "1.1.0",
         "sharp": "0.35.3",
         "tsx": "^4.20.3",
         "typescript": "^5.9.2",
+        "wrangler": "4.173.1",
       },
     },
     "packages/catalog": {
@@ -277,8 +272,6 @@
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.3", "", { "os": "win32", "cpu": "x64" }, "sha512-D4y1vNeZrIIJCN+uHaWVtH86B+aCrdMYYjicy9pXHvbGZeGYLLSd3wdVuC37FxVXlU1ARsk84eKWfWMXGYEqvA=="],
 
     "@jojo-codex-pet/catalog": ["@jojo-codex-pet/catalog@workspace:packages/catalog"],
-
-    "@jojo-codex-pet/cloudflare": ["@jojo-codex-pet/cloudflare@workspace:apps/cloudflare"],
 
     "@jojo-codex-pet/counter-api": ["@jojo-codex-pet/counter-api@workspace:apps/counter-api"],
 

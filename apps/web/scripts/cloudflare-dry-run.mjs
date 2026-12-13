@@ -10,8 +10,8 @@ const runCf = (...args) => execFileSync(process.execPath, [cf, ...args], { stdio
 runCf("build");
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const legacy = readJson("../../wrangler.jsonc");
-const output = "./.cloudflare/output/v1/";
+const legacy = readJson("../../../wrangler.jsonc");
+const output = "../.cloudflare/output/v1/";
 const worker = `${output}workers/default/`;
 const builtConfig = readJson(`${worker}worker.config.json`);
 
@@ -24,7 +24,7 @@ assert.deepEqual(builtConfig.domains, legacy.routes.filter((route) => route.cust
 assert.equal(builtConfig.assets.htmlHandling, legacy.assets.html_handling);
 assert.equal(builtConfig.assets.notFoundHandling, legacy.assets.not_found_handling);
 
-const source = fileURLToPath(new URL(`../../${legacy.assets.directory}/`, import.meta.url));
+const source = fileURLToPath(new URL("../dist/", import.meta.url));
 const assets = fileURLToPath(new URL(`${worker}assets/`, import.meta.url));
 const listFiles = (directory) => readdirSync(directory, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())

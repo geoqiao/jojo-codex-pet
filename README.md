@@ -98,9 +98,9 @@ bun run site:validate
 bun run cloudflare:dry-run
 ```
 
-The pilot runs `cf` with Node from `apps/cloudflare` because `cf` rejects the Bun workspace root. The usual Astro build prepares `apps/web/dist`, including the catalog and generated images. Wrangler then packages those files into `apps/cloudflare/.cloudflare/output/v1/`. The dry run verifies the packaged bytes and Worker settings before passing that same output to `cf deploy --prebuilt --dry-run`.
+Run `cf` with Node from `apps/web`. Both `bun run build` and `cf build` run Astro, which prepares the catalog, card images, and motion assets before generating `apps/web/dist`. Cloudflare packages that directory into `apps/web/.cloudflare/output/v1/`. The dry run verifies the packaged bytes and Worker settings before passing that output to `cf deploy --prebuilt --dry-run`.
 
-The root `wrangler.jsonc` remains the production configuration during the pilot. The pilot loads its own `cloudflare.config.ts` for Worker settings and `wrangler.config.ts` for the assets directory. The production source check still applies to releases.
+The root `wrangler.jsonc` remains the production configuration during the pilot. The pilot's `cloudflare.config.ts` and `wrangler.config.ts` live in `apps/web`. `cf dev` starts Astro's development server. To test Cloudflare's static routing locally, run `wrangler dev --local` from `apps/web` after building. The production source check still applies to releases.
 
 ## Contributing
 
