@@ -40,15 +40,24 @@ export const motionFitStyle = (petId: string) => {
 
 const durationsFor = (state: string) => states.find((item) => item.id === state)?.durations;
 
-const strips = new Map<string, Promise<boolean>>();
+const strips = new Map<string, Promise<string | undefined>>();
 
-/** Fetches and decodes one strip once; resolves false when the strip is unavailable. */
+const decodeStrip = async (url: string) => {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return url;
+};
+
+/** Shares in-flight work, retries once, and returns the URL that actually decoded. */
 export const loadStrip = (url: string) => {
   let strip = strips.get(url);
   if (!strip) {
-    const image = new Image();
-    image.src = url;
-    strip = image.decode().then(() => true, () => false);
+    strip = decodeStrip(url).catch(async () => {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
+      // Motion URLs are local paths. Use a separate cache entry after a failed response.
+      return decodeStrip(`${url}?retry=1`).catch(() => undefined);
+    });
     strips.set(url, strip);
   }
   return strip;
@@ -69,6 +78,7 @@ export interface MotionStep {
 export class MotionPlayer {
   readonly #layer: HTMLElement;
   readonly #petId: string;
+  readonly #onUnavailable?: () => void;
   #steps: MotionStep[];
   #step = 0;
   #frame = 0;
@@ -77,12 +87,14 @@ export class MotionPlayer {
   #wanted = false;
   #inView = true;
   #tabVisible = true;
+  #frameReady = false;
   #generation = 0;
 
-  constructor(layer: HTMLElement, petId: string, steps: MotionStep[]) {
+  constructor(layer: HTMLElement, petId: string, steps: MotionStep[], onUnavailable?: () => void) {
     this.#layer = layer;
     this.#petId = petId;
     this.#steps = steps;
+    this.#onUnavailable = onUnavailable;
   }
 
   get playing() {
@@ -135,7 +147,7 @@ export class MotionPlayer {
 
   #syncVisibility() {
     if (!this.#inView || !this.#tabVisible) {
-      this.#invalidate();
+      window.clearTimeout(this.#timer);
     } else if (this.#wanted) {
       this.#schedule();
     }
@@ -147,20 +159,27 @@ export class MotionPlayer {
   }
 
   async #draw(generation: number) {
+    this.#frameReady = false;
     const state = this.state;
-    const url = motionStripUrl(this.#petId, state);
-    if (!(await loadStrip(url))) return false;
+    const url = await loadStrip(motionStripUrl(this.#petId, state));
     if (generation !== this.#generation) return false;
+    if (!url) {
+      this.#wanted = false;
+      this.#onUnavailable?.();
+      return false;
+    }
     const frames = durationsFor(state)!.length;
     this.#layer.style.backgroundImage = `url(${url})`;
     this.#layer.style.backgroundSize = `${frames * 100}% 100%`;
     this.#layer.style.backgroundPosition = frames > 1 ? `${(this.#frame / (frames - 1)) * 100}% 0` : "0 0";
+    this.#frameReady = true;
     return true;
   }
 
   #schedule() {
-    if (!this.#inView || !this.#tabVisible) return;
-    const generation = this.#invalidate();
+    if (!this.#frameReady || !this.#inView || !this.#tabVisible) return;
+    window.clearTimeout(this.#timer);
+    const generation = this.#generation;
     const durations = durationsFor(this.state)!;
     this.#timer = window.setTimeout(() => void this.#advance(generation), durations[this.#frame]);
   }

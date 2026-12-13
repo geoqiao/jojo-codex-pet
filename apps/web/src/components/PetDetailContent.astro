@@ -316,7 +316,10 @@ const content = locale === "en" ? {
 
   if (stage && layer && controls && playButton && now && petId) {
     const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-motion-state]")];
-    const player = new MotionPlayer(layer, petId, [{ state: "idle" }]);
+    const player = new MotionPlayer(layer, petId, [{ state: "idle" }], () => {
+      stage.classList.remove("is-motion-active");
+      renderPlay();
+    });
     player.watchVisibility();
 
     const renderPlay = () => {

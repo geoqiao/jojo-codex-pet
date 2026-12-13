@@ -76,14 +76,19 @@ assert.throws(
   ),
   /invalid entry/
 );
-assert.throws(
-  () => summarizeTuskActions(
-    { bad: entry({ day: "2026-02-31" }) },
-    "2026-08-14",
-    "2026-08-27"
-  ),
-  /invalid entry/
+const leapDay = "2024-02-29";
+const leapWindow = ["2024-02-28", "2024-03-01"];
+const leapReport = summarizeTuskActions(
+  { leap: entry({ day: leapDay, updated_at: `${leapDay}T01:02:03+00:00` }) },
+  ...leapWindow
 );
+assert.equal(leapReport.all_tusk_landing_paths.total_install_intent_actions, 2);
+for (const day of ["2024-02-30", "2026-02-29"]) {
+  assert.throws(
+    () => summarizeTuskActions({ bad: entry({ day }) }, ...leapWindow),
+    { message: "action aggregate contains an invalid entry" }
+  );
+}
 assert.throws(
   () => summarizeTuskActions(
     { bad: entry({ locale: "zh-CN" }) },
