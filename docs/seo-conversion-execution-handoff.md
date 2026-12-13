@@ -222,9 +222,9 @@ Tusk ACT3 的 V2 spritesheet SHA-256 为 `b54d175fdfa90878fab77f56b479b10e804058
 每张实现票至少运行：
 
 ```bash
-pnpm check
-pnpm build
-pnpm site:validate
+bun run check
+bun run build
+bun run site:validate
 git diff --check
 ```
 

@@ -12,8 +12,8 @@ Describe the user-visible result and why it belongs in JoJo Codex Pet.
 
 ## Validation
 
-- [ ] `pnpm check`
-- [ ] `pnpm build`
+- [ ] `bun run check`
+- [ ] `bun run build`
 - [ ] I reviewed the rendered result when this changes the gallery or pet artwork.
 - [ ] I read `FAN-ASSET-NOTICE.md` when this includes franchise-specific content.
 

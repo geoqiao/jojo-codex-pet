@@ -5,9 +5,9 @@ Astro 7 static gallery for JoJo Codex Pet. The English routes are unprefixed; Si
 Run commands from the monorepo root:
 
 ```bash
-pnpm dev
-pnpm check
-pnpm build
+bun run dev
+bun run check
+bun run build
 ```
 
 The root build exports the validated pet IDs and stages the same-origin PHP view-counter endpoint before Astro generates the production site.

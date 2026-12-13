@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const dist = fileURLToPath(new URL("../apps/web/dist/", import.meta.url));
 
 if (!existsSync(dist)) {
-  throw new Error("apps/web/dist is missing; run pnpm build first");
+  throw new Error("apps/web/dist is missing; run bun run build first");
 }
 
 const walk = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {

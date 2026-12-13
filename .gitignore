@@ -3,7 +3,6 @@
 .work/
 dist/
 node_modules/
-.pnpm-store/
 *.local
 .jojo-codex-pet-views.json
 .jojo-codex-pet-views.lock
