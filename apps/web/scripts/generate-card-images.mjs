@@ -1,59 +1,105 @@
-import { readdir, stat } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { extname, join, parse } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
+const cacheDirectory = fileURLToPath(new URL("../../../.work/card-images/", import.meta.url));
 const assetDirectories = ["pilot-bases", "wave-1-bases", "wave-2-bases", "wave-3-bases"];
 const responsiveVariants = [320, 480, 640];
+const webp = { lossless: true, effort: 6 };
+const variants = [
+  ...responsiveVariants.map((width) => ({
+    suffix: `-${width}`,
+    resize: {
+      width,
+      height: width,
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+      kernel: sharp.kernel.nearest
+    }
+  })),
+  {
+    suffix: "",
+    resize: {
+      width: 640,
+      height: 640,
+      fit: "inside",
+      kernel: sharp.kernel.nearest,
+      withoutEnlargement: true
+    }
+  }
+];
 
-const sources = (await Promise.all(assetDirectories.map(async (directory) => {
-  const absoluteDirectory = join(publicDirectory, directory);
-  const files = await readdir(absoluteDirectory);
-  return files
-    .filter((file) => extname(file) === ".png")
-    .map((file) => join(absoluteDirectory, file));
+const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const generatorHash = sha256(await readFile(new URL(import.meta.url)));
+const encoder = {
+  platform: process.platform,
+  arch: process.arch,
+  versions: Object.fromEntries(Object.entries(sharp.versions).sort(([a], [b]) => a.localeCompare(b, "en")))
+};
+
+const readManifest = async (path) => {
+  try {
+    return JSON.parse(await readFile(path, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT" || error instanceof SyntaxError) return undefined;
+    throw error;
+  }
+};
+
+// Stage replacements outside public so a build cannot copy a temporary file into the site.
+const writeAtomic = async (path, bytes) => {
+  const temporary = join(cacheDirectory, `${randomUUID()}.tmp`);
+  try {
+    await writeFile(temporary, bytes);
+    await rename(temporary, path);
+  } catch (error) {
+    await rm(temporary, { force: true });
+    throw error;
+  }
+};
+
+const generateCards = async (directory, file) => {
+  const { name } = parse(file);
+  // Hash the same bytes supplied to sharp, even if the source is edited during a build.
+  const source = await readFile(join(publicDirectory, directory, file));
+  const sourceHash = sha256(source);
+  const manifestPath = join(cacheDirectory, directory, `${name}.json`);
+  const manifest = await readManifest(manifestPath);
+
+  const results = await Promise.all(variants.map(async ({ suffix, resize }) => {
+    const output = join(publicDirectory, directory, `${name}-card${suffix}.webp`);
+    const key = sha256(JSON.stringify({ sourceHash, resize, webp, generatorHash, encoder }));
+    const cached = manifest?.[suffix];
+    if (cached?.key === key) {
+      const bytes = await readFile(output).catch((error) => {
+        if (error.code === "ENOENT") return undefined;
+        throw error;
+      });
+      if (bytes && sha256(bytes) === cached.hash) {
+        return { suffix, key, hash: cached.hash, rebuilt: false };
+      }
+    }
+
+    const bytes = await sharp(source).resize(resize).webp(webp).toBuffer();
+    await writeAtomic(output, bytes);
+    return { suffix, key, hash: sha256(bytes), rebuilt: true };
+  }));
+
+  const rebuilt = results.filter((result) => result.rebuilt).length;
+  if (rebuilt) {
+    const nextManifest = Object.fromEntries(results.map(({ suffix, key, hash }) => [suffix, { key, hash }]));
+    await writeAtomic(manifestPath, JSON.stringify(nextManifest));
+  }
+  return rebuilt;
+};
+
+const counts = (await Promise.all(assetDirectories.map(async (directory) => {
+  await mkdir(join(cacheDirectory, directory), { recursive: true });
+  const files = await readdir(join(publicDirectory, directory));
+  return Promise.all(files.filter((file) => extname(file) === ".png").map((file) => generateCards(directory, file)));
 }))).flat();
-
-await Promise.all(sources.map(async (source) => {
-  const { dir, name } = parse(source);
-  await Promise.all([
-    ...responsiveVariants.map((width) => sharp(source)
-      .resize({
-        width,
-        height: width,
-        fit: "contain",
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-        kernel: sharp.kernel.nearest
-      })
-      .webp({ lossless: true, effort: 6 })
-      .toFile(join(dir, `${name}-card-${width}.webp`))),
-    sharp(source)
-      .resize({
-        width: 640,
-        height: 640,
-        fit: "inside",
-        kernel: sharp.kernel.nearest,
-        withoutEnlargement: true
-      })
-      .webp({ lossless: true, effort: 6 })
-      .toFile(join(dir, `${name}-card.webp`))
-  ]);
-}));
-
-const totals = Object.fromEntries(await Promise.all(responsiveVariants.map(async (width) => {
-  const bytes = (await Promise.all(sources.map(async (source) => {
-    const { dir, name } = parse(source);
-    return (await stat(join(dir, `${name}-card-${width}.webp`))).size;
-  }))).reduce((sum, size) => sum + size, 0);
-  return [width, bytes];
-})));
-const fallbackBytes = (await Promise.all(sources.map(async (source) => {
-  const { dir, name } = parse(source);
-  return (await stat(join(dir, `${name}-card.webp`))).size;
-}))).reduce((sum, size) => sum + size, 0);
-const responsiveBytes = Object.values(totals).reduce((sum, size) => sum + size, 0);
-const summary = responsiveVariants.map((width) => `${width}px ${(totals[width] / 1_000_000).toFixed(2)} MB`).join(" · ");
-
-console.log(`Generated ${sources.length} responsive WebP card sets (${summary}; responsive total ${(responsiveBytes / 1_000_000).toFixed(2)} MB).`);
-console.log(`Preserved ${sources.length} detail/fallback 640px WebP files (${(fallbackBytes / 1_000_000).toFixed(2)} MB).`);
+const rebuilt = counts.reduce((total, count) => total + count, 0);
+console.log(`Card WebP cache: rebuilt ${rebuilt}, reused ${counts.length * variants.length - rebuilt} (${counts.length} source images).`);

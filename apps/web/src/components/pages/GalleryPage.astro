@@ -195,7 +195,10 @@ const content = locale === "en" ? {
   const petId = hero?.dataset.heroPet;
 
   if (hero && layer && toggle && petId) {
-    const player = new MotionPlayer(layer, petId, [{ state: "idle", loops: 3 }, { state: "waving", loops: 2 }]);
+    const player = new MotionPlayer(layer, petId, [{ state: "idle", loops: 3 }, { state: "waving", loops: 2 }], () => {
+      hero.classList.remove("is-motion-active");
+      render();
+    });
     const render = () => {
       const label = player.playing ? hero.dataset.pauseLabel : hero.dataset.playLabel;
       toggle.textContent = player.playing ? "❚❚" : "▶";
