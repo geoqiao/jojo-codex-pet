@@ -448,12 +448,6 @@ for (const file of htmlFiles.filter((path) => path.includes(`${sep}pets${sep}`))
   }
 }
 
-if (failures.length > 0) {
-  console.error(`Web output validation failed with ${failures.length} issue(s):`);
-  for (const failure of failures) console.error(`- ${failure}`);
-  process.exit(1);
-}
-
 if (existsSync(notFoundFile)) {
   const html = readFileSync(notFoundFile, "utf8");
   expect(html.includes('<meta name="robots" content="noindex, follow">'), "404.html: missing noindex");
@@ -467,6 +461,12 @@ if (existsSync(notFoundFile)) {
     existsSync(wranglerConfig) && /"not_found_handling"\s*:\s*"404-page"/.test(readFileSync(wranglerConfig, "utf8")),
     "wrangler.jsonc: missing not_found_handling 404-page"
   );
+}
+
+if (failures.length > 0) {
+  console.error(`Web output validation failed with ${failures.length} issue(s):`);
+  for (const failure of failures) console.error(`- ${failure}`);
+  process.exit(1);
 }
 
 console.log(`Validated ${htmlFiles.length} HTML files: released pets are visible and SEO metadata is consistent.`);

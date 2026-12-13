@@ -87,6 +87,21 @@ bun run production:build
 
 See [ADR 0033](docs/adr/0033-deploy-production-only-from-main.md) for the release and rollback boundary.
 
+### Cloudflare CLI pilot
+
+Use Node.js 24.22 or later in the Node 24 series and Bun 1.3.13. From the repository root, run:
+
+```bash
+bun install --frozen-lockfile
+bun run build
+bun run site:validate
+bun run cloudflare:dry-run
+```
+
+The pilot runs `cf` with Node from `apps/cloudflare` because `cf` rejects the Bun workspace root. The usual Astro build prepares `apps/web/dist`, including the catalog and generated images. Wrangler then packages those files into `apps/cloudflare/.cloudflare/output/v1/`. The dry run verifies the packaged bytes and Worker settings before passing that same output to `cf deploy --prebuilt --dry-run`.
+
+The root `wrangler.jsonc` remains the production configuration during the pilot. The pilot loads its own `cloudflare.config.ts` for Worker settings and `wrangler.config.ts` for the assets directory. The production source check still applies to releases.
+
 ## Contributing
 
 Wave 1 passed its quality gate, so JoJo-only Expansion Pet pull requests are now open. See [CONTRIBUTING.md](CONTRIBUTING.md) for the V2 and licensing requirements.

@@ -16,3 +16,4 @@ apps/web/public/packages/
 apps/web/public/pet-motion/
 
 .wrangler/
+apps/cloudflare/.cloudflare/
