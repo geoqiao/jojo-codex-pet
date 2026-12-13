@@ -20,7 +20,7 @@ The approved launch roster contains 36 pets across three quality-gated waves. Se
 
 ## Gallery
 
-The canonical production site is the [JoJo Codex Pet gallery](https://pixelstand.geoqiao.me/), deployed as pure static assets on Cloudflare Workers (`wrangler.jsonc`). English is the default language and Simplified Chinese is available.
+The canonical production site is the [JoJo Codex Pet gallery](https://pixelstand.geoqiao.me/), deployed as pure static assets on Cloudflare Workers. English is the default language and Simplified Chinese is available.
 
 Primary sections:
 
@@ -79,13 +79,28 @@ bun run build
 bun run dev
 ```
 
-Production is built only from a clean `main` that exactly matches `origin/main`:
+To build a local production candidate, use a clean `main` that exactly matches `origin/main`:
 
 ```bash
 bun run production:build
 ```
 
 See [ADR 0033](docs/adr/0033-deploy-production-only-from-main.md) for the release and rollback boundary.
+
+### Cloudflare Workers
+
+Use Node.js 24.22 or later in the Node 24 series and Bun 1.3.13. From the repository root, run:
+
+```bash
+bun install --frozen-lockfile
+bun run build
+bun run site:validate
+bun run cloudflare:dry-run
+```
+
+Run `cf` with Node from `apps/web`. Both `bun run build` and `cf build` run Astro, which prepares the catalog, card images, and motion assets before generating `apps/web/dist`. Cloudflare packages that directory into `apps/web/.cloudflare/output/v1/`. The dry run compares the packaged bytes with the Astro output before passing that output to `cf deploy --prebuilt --dry-run`.
+
+Production deploys via Cloudflare Workers Builds from `main`, with `apps/web` as the build root. `apps/web/cloudflare.config.ts` defines the Worker and `apps/web/wrangler.config.ts` points the local Cloudflare runtime to the static assets. Workers Builds runs `bun run cloudflare:build` and deploys the prebuilt output from the same commit. `cf dev` starts Astro's development server. To test Cloudflare's static routing locally, run `wrangler dev --local` from `apps/web` after building.
 
 ## Contributing
 

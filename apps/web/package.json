@@ -7,7 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/generate-card-images.mjs && node scripts/generate-pet-motion.mjs",
+    "cloudflare:build": "cf build",
+    "cloudflare:deploy": "cf deploy --prebuilt",
+    "cloudflare:dry-run": "node scripts/cloudflare-dry-run.mjs",
     "build": "astro build",
     "check": "astro check",
     "test": "tsx src/lib/install-actions.test.ts && tsx src/content/petProfiles.test.ts && tsx --test src/lib/pet-motion.test.ts",
@@ -23,8 +25,10 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
+    "cf": "1.1.0",
     "sharp": "0.35.3",
     "tsx": "^4.20.3",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "wrangler": "4.173.1"
   }
 }

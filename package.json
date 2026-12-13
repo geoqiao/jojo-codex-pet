@@ -15,10 +15,11 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "bun run catalog:export && bun run --cwd apps/web build",
+    "build": "bun run --cwd apps/web build",
     "check": "bun run catalog:validate && bun run --cwd apps/web test && bun run --cwd apps/web check",
     "production:build": "node scripts/verify_production_source.mjs && bun run check && bun run build && bun run site:validate",
     "site:validate": "node scripts/validate_web_output.mjs",
+    "cloudflare:dry-run": "bun run --cwd apps/web cloudflare:dry-run",
     "dev": "bun run --cwd apps/web dev",
     "catalog:export": "bun run --cwd packages/catalog export",
     "catalog:validate": "bun run --cwd packages/catalog test",
