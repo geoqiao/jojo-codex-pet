@@ -3,6 +3,7 @@ import "@fontsource-variable/archivo";
 import "@fontsource-variable/bodoni-moda";
 import "../styles/global.css";
 import type { Locale } from "@jojo-codex-pet/catalog";
+import { website } from "../lib/website";
 import { route, ui } from "../lib/i18n";
 
 interface Props {
@@ -143,7 +144,10 @@ const navigation = [
     </main>
     <footer class="site-footer">
       <div class="shell footer-grid">
-        <p><strong>JoJo Codex Pet</strong><br />{footer.tagline}</p>
+        <p>
+          <strong>JoJo Codex Pet</strong><br />{footer.tagline}<br />
+          <a class="site-credit" lang="en" href={website.author.url}>Built by {website.author.name}</a>
+        </p>
         <p>{footer.code}<br />{footer.fan}</p>
         <p><a href="https://github.com/geoqiao/jojo-codex-pet">GitHub</a><br /><a href={route(locale, "/contribute/")}>{copy.nav.contribute}</a></p>
       </div>
@@ -329,6 +333,12 @@ const navigation = [
     display: inline-flex;
     min-height: 32px;
     align-items: center;
+  }
+
+  @media (pointer: coarse) {
+    .footer-grid .site-credit {
+      min-block-size: 44px;
+    }
   }
 
   @media (max-width: 1040px) {

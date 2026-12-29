@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PetCard from "../PetCard.astro";
 import { localize, route } from "../../lib/i18n";
 import { motionPosterUrl } from "../../lib/pet-motion";
+import { website } from "../../lib/website";
 import WebMcpStatus from "../WebMcpStatus.astro";
 
 interface Props { locale: Locale }
@@ -23,10 +24,7 @@ const toolResults = Object.fromEntries(pets.map(({ id, name, part, type, status,
 }]));
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "WebSite",
-  url: "https://pixelstand.geoqiao.me/",
-  name: "JoJo Codex Pet",
-  inLanguage: ["en", "zh-CN"]
+  ...website
 };
 const content = locale === "en" ? {
   title: "JoJo Codex Pet — Animated companions across every Part",

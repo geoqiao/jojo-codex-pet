@@ -19,6 +19,10 @@ const notFoundFile = join(dist, "404.html");
 // 404.html is a custom error page: it is validated separately and never listed in the sitemap.
 const htmlFiles = allHtmlFiles.filter((path) => path !== notFoundFile);
 const failures = [];
+const hasSiteAuthor = (site) => site?.author?.["@type"] === "Person"
+  && site.author["@id"] === "https://geoqiao.me/#person"
+  && site.author.name === "Geo Qiao"
+  && site.author.url === "https://geoqiao.me";
 const titles = new Map();
 const descriptions = new Map();
 
@@ -156,6 +160,7 @@ for (const file of htmlFiles) {
       .map((match) => [match[1], match[2]])
   );
 
+  expect(/<a\b[^>]*href="https:\/\/geoqiao\.me"[^>]*>Built by Geo Qiao<\/a>/.test(html), `${route}: missing site credit`);
   expect(Boolean(canonical), `${route}: missing canonical`);
   expect(Boolean(title), `${route}: missing title`);
   expect(Boolean(description), `${route}: missing meta description`);
@@ -281,6 +286,7 @@ for (const route of ["/", "/zh-CN/"]) {
   if (jsonLd) {
     try {
       const data = JSON.parse(jsonLd);
+      expect(hasSiteAuthor(data), `${route}: missing WebSite author`);
       expect(data["@type"] === "WebSite", `${route}: JSON-LD is not WebSite`);
       expect(data.url === "https://pixelstand.geoqiao.me/", `${route}: JSON-LD has incorrect site URL`);
       expect(data.name === "JoJo Codex Pet", `${route}: JSON-LD has incorrect site name`);
@@ -369,6 +375,7 @@ for (const file of htmlFiles.filter((path) => path.includes(`${sep}pets${sep}`))
   if (jsonLd) {
     try {
       const data = JSON.parse(jsonLd);
+      expect(hasSiteAuthor(data.isPartOf), `${route}: missing parent WebSite author`);
       const items = data.breadcrumb?.itemListElement;
       expect(Array.isArray(items) && items.length === 3, `${route}: BreadcrumbList must contain three visible levels`);
       if (Array.isArray(items) && items.length === 3) {
