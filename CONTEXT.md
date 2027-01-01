@@ -13,7 +13,7 @@ The public Fan Project website, which carries no ad units, display advertising, 
 _Avoid_: Ad-supported gallery, monetized fan site
 
 **Canonical Production Gallery**:
-The public, indexable Gallery served only from `pixelstand.pet`; `www.pixelstand.pet` permanently redirects to the apex host, and the former test subdomain has been retired.
+The public, indexable PixelStand Gallery at `https://pixelstand.geoqiao.me/`. The legacy domain `pixelstand.pet` redirects to this site.
 _Avoid_: Temporary domain, staging site, noindex preview
 
 **Default Locale**:
