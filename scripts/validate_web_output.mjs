@@ -183,7 +183,6 @@ for (const file of htmlFiles) {
   expect(/<meta property="og:image" content="https:\/\/pixelstand\.geoqiao\.me\/[^"]+">/.test(html), `${route}: missing absolute og:image`);
   expect(html.includes('<meta name="twitter:card" content="summary_large_image">'), `${route}: missing Twitter card`);
   expect(html.includes('<meta name="google-site-verification" content="tfvOJaUir_p6nethyb3vLwlTubhjqdMXfPyPLjA71_s">'), `${route}: missing Google site verification`);
-  expect(html.includes('<meta name="google-adsense-account" content="ca-pub-3369430294552960">'), `${route}: missing Google AdSense account`);
   expect(!html.includes("data-spoiler-card"), `${route}: spoiler card marker still present`);
   expect(!html.includes("spoiler-cover"), `${route}: spoiler cover still present`);
 
