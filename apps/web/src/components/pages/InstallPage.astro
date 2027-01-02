@@ -4,6 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { localize, route } from "../../lib/i18n";
 import { installCommandsFor, openInCodexUrlFor } from "../../lib/install-links";
 import { motionFitStyle } from "../../lib/pet-motion";
+import { petSoftwareSchema } from "../../lib/pet-software-schema";
 import InstallActionTracking from "../InstallActionTracking.astro";
 import WebMcpStatus from "../WebMcpStatus.astro";
 
@@ -22,11 +23,11 @@ const openInCodexUrl = openInCodexUrlFor({ nameEn: releasedPet.name.en, packageP
 const commands = installCommandsFor(releasedPet.id);
 
 const content = locale === "en" ? {
-  title: "Install — JoJo Codex Pet",
-  description: "Install a JoJo Codex pet with the Codex app link, Bash, PowerShell or npx. Each method installs only the pet you choose.",
+  title: "Install an OpenAI Codex desktop pet — JoJo Codex Pet",
+  description: "Install a free OpenAI Codex desktop pet on macOS or Windows from the app link, Bash, PowerShell or npx. Each method installs the pet you choose.",
   eyebrow: "One pet at a time",
   heading: "INSTALL ONLY WHAT YOU CHOOSE.",
-  intro: "Free, unofficial animated pets for the Codex desktop app—not standalone mobile apps. Choose a pet; every method installs only that one pet.",
+  intro: "Looking for a desktop companion for your Codex CLI workflow? Choose a free, unofficial pixel pet for the OpenAI Codex desktop app on macOS or Windows. Open this page on your computer to install the pet you pick.",
   jump: "Choose a pet and install",
   pickerEyebrow: `${releasedPets.length} pets ready to install`,
   pickerTitle: "Choose your companion.",
@@ -66,11 +67,11 @@ const content = locale === "en" ? {
     ["What happens if I install the same pet again?", "A command installer refreshes the files under the same stable pet ID after validation. It does not create a duplicate or add another pet."]
   ]
 } : {
-  title: "安装 — JoJo Codex Pet",
-  description: "通过 Codex 应用链接、Bash、PowerShell 或 npx 安装 JoJo Codex 宠物，每种方式只安装你选的那一只。",
+  title: "安装 Codex 终端像素桌宠 — JoJo Codex Pet",
+  description: "在 macOS 或 Windows 上安装免费 Codex 像素桌宠。可使用 Codex 应用链接、Bash、PowerShell 或 npx，只安装你选的那一只。",
   eyebrow: "一次只装一只",
   heading: "只安装你选中的宠物。",
-  intro: "这是给 Codex 桌面应用使用的免费、非官方动画宠物，不是独立手机应用。选择一只宠物；每种方式都只安装这一只。",
+  intro: "平时用 Codex CLI 写代码？选一只免费、非官方的像素桌宠，在 macOS 或 Windows 的 Codex 桌面应用里陪你编程。请在电脑上打开本页，安装你选中的宠物。",
   jump: "选择宠物并安装",
   pickerEyebrow: `${releasedPets.length} 只宠物可以安装`,
   pickerTitle: "选择你的小伙伴。",
@@ -112,7 +113,7 @@ const content = locale === "en" ? {
 };
 ---
 
-<BaseLayout locale={locale} title={content.title} description={content.description} path="/install/">
+<BaseLayout locale={locale} title={content.title} description={content.description} path="/install/" structuredData={petSoftwareSchema(locale, "/install/", content.description)}>
   <div class="shell">
     <header class="page-intro install-intro">
       <div><p class="eyebrow">{content.eyebrow}</p><h1 class="display">{content.heading}</h1></div>
