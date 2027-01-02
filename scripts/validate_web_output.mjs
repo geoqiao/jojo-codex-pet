@@ -135,6 +135,15 @@ if (existsSync(sitemapPath)) {
   const htmlRoutes = new Set(htmlFiles.map(routeFor));
   expect(sitemapUrls.length === 82, `expected exactly 82 sitemap URLs, found ${sitemapUrls.length}`);
   expect(sitemapRoutes.size === 82, `expected 82 unique sitemap URLs, found ${sitemapRoutes.size}`);
+  const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)];
+  for (const [, entry] of sitemapEntries) {
+    const dates = [...entry.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
+    const date = new Date(dates[0] ?? "");
+    expect(
+      dates.length === 1 && Number.isFinite(date.getTime()) && date.toISOString() === dates[0],
+      `expected one valid ISO lastmod for ${entry.match(/<loc>([^<]+)<\/loc>/)?.[1]}`
+    );
+  }
   expect(htmlRoutes.size === 82, `expected 82 unique HTML routes, found ${htmlRoutes.size}`);
   expect([...htmlRoutes].every((route) => sitemapRoutes.has(route)), "HTML routes and sitemap URLs do not match");
 }
@@ -277,18 +286,17 @@ for (const route of ["/", "/zh-CN/"]) {
   expect(Boolean(heroCta), `${route}: missing homepage hero Install CTA`);
   expect(heroCta?.includes(`href="${expectedCta}"`), `${route}: homepage hero Install CTA is not localized`);
   const expectedIntentCopy = route === "/"
-    ? "unofficial gallery of animated JoJo character and Stand companions for OpenAI Codex Desktop"
-    : "面向 OpenAI Codex Desktop 的非官方 JoJo 角色与替身动画宠物目录";
+    ? "unofficial JoJo desktop pets for OpenAI Codex on macOS and Windows"
+    : "非官方 JoJo 角色与替身可供挑选，支持 macOS 和 Windows";
   expect(html.includes(expectedIntentCopy), `${route}: missing natural Codex Desktop search-intent context`);
   const jsonLd = extract(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   expect(Boolean(jsonLd), `${route}: missing WebSite JSON-LD`);
   if (jsonLd) {
     try {
-      const data = JSON.parse(jsonLd);
+      const data = JSON.parse(jsonLd)["@graph"]?.find((node) => node["@type"] === "WebSite");
       expect(hasSiteAuthor(data), `${route}: missing WebSite author`);
-      expect(data["@type"] === "WebSite", `${route}: JSON-LD is not WebSite`);
-      expect(data.url === "https://pixelstand.geoqiao.me/", `${route}: JSON-LD has incorrect site URL`);
-      expect(data.name === "JoJo Codex Pet", `${route}: JSON-LD has incorrect site name`);
+      expect(data?.url === "https://pixelstand.geoqiao.me/", `${route}: JSON-LD has incorrect site URL`);
+      expect(data?.name === "JoJo Codex Pet", `${route}: JSON-LD has incorrect site name`);
     } catch (error) {
       failures.push(`${route}: invalid JSON-LD (${error.message})`);
     }
@@ -317,8 +325,8 @@ for (const route of ["/install/", "/zh-CN/install/"]) {
   expect(html.includes('id="install-faq-title"'), `${route}: missing visible install FAQ`);
   const isChinese = route.startsWith("/zh-CN/");
   const expectedProductCopy = isChinese
-    ? "给 Codex 桌面应用使用的免费、非官方动画宠物，不是独立手机应用"
-    : "Free, unofficial animated pets for the Codex desktop app—not standalone mobile apps";
+    ? "免费、非官方的像素桌宠，在 macOS 或 Windows 的 Codex 桌面应用"
+    : "free, unofficial pixel pet for the OpenAI Codex desktop app on macOS or Windows";
   const expectedCodexSupport = isChinese
     ? "需要支持 Pets 的 Codex 桌面应用"
     : "Requires the Codex desktop app with Pets support";

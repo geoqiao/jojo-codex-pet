@@ -4,7 +4,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PetCard from "../PetCard.astro";
 import { localize, route } from "../../lib/i18n";
 import { motionPosterUrl } from "../../lib/pet-motion";
-import { website } from "../../lib/website";
+import { petSoftwareSchema } from "../../lib/pet-software-schema";
 import WebMcpStatus from "../WebMcpStatus.astro";
 
 interface Props { locale: Locale }
@@ -22,16 +22,12 @@ const toolResults = Object.fromEntries(pets.map(({ id, name, part, type, status,
     ? new URL(route(locale, `/pets/${id}/#install-this-pet`), Astro.site).href
     : null
 }]));
-const structuredData = {
-  "@context": "https://schema.org",
-  ...website
-};
 const content = locale === "en" ? {
-  title: "JoJo Codex Pet — Animated companions across every Part",
-  description: "An unofficial, non-commercial gallery of 36 animated JoJo pets for OpenAI Codex, across Parts 1–9. Each one has 9 actions and installs with one command.",
+  title: "JoJo Codex Pet — Animated desktop pets for OpenAI Codex",
+  description: "Browse 36 free, unofficial OpenAI Codex desktop pets for macOS and Windows. Pick a pixel companion and install it with one command.",
   overline: "Unofficial · non-commercial · ad-free",
   hero: "A BIZARRE LITTLE COMPANION.",
-  intro: "This is an unofficial gallery of animated JoJo character and Stand companions for OpenAI Codex Desktop. Every pet idles, runs, waves, jumps and more in 9 animated actions, and installs with one command.",
+  intro: "Give your AI coding workspace an animated pixel companion. Choose from 36 unofficial JoJo desktop pets for OpenAI Codex on macOS and Windows. Each has 9 animated actions and installs with one command.",
   installCta: "Install a pet",
   metrics: "Gallery at a glance",
   metricLabels: ["Pets", "Parts", "Actions each"],
@@ -52,11 +48,11 @@ const content = locale === "en" ? {
   resetLabel: "Show all 36 pets",
   count: "pets shown"
 } : {
-  title: "JoJo Codex Pet — 横跨历代篇章的动画宠物",
-  description: "非官方、非商业的 JoJo 主题 Codex 宠物目录：36 只动画宠物，横跨第一至第九部，每只 9 种动作，一条命令即可安装。",
+  title: "JoJo Codex Pet — Codex 终端像素桌宠",
+  description: "为 macOS 和 Windows 上的 OpenAI Codex 挑选一只像素桌宠。36 只免费、非官方的 JoJo 动画宠物，均可一键或一条命令安装。",
   overline: "非官方 · 非商业 · 无广告",
   hero: "一只奇妙的小伙伴。",
-  intro: "这是一个面向 OpenAI Codex Desktop 的非官方 JoJo 角色与替身动画宠物目录。每只宠物都有待机、奔跑、挥手、跳跃等 9 种动作，一条命令即可安装。",
+  intro: "给你的 Codex 编程工作台加一只像素桌宠。36 只非官方 JoJo 角色与替身可供挑选，支持 macOS 和 Windows。每只都有待机、奔跑、挥手等 9 种动作，一条命令即可安装。",
   installCta: "安装一只宠物",
   metrics: "目录概览",
   metricLabels: ["只宠物", "个篇章", "种动作"],
@@ -79,7 +75,7 @@ const content = locale === "en" ? {
 };
 ---
 
-<BaseLayout locale={locale} title={content.title} description={content.description} path="/" structuredData={{ ...structuredData, description: content.description }}>
+<BaseLayout locale={locale} title={content.title} description={content.description} path="/" structuredData={petSoftwareSchema(locale, "/", content.description)}>
   <Fragment slot="head">
     {/* Keep the experimental selector outside the build-time CSS parser. */}
     <style is:inline>
